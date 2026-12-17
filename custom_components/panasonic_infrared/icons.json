@@ -1,0 +1,41 @@
+{
+  "entity": {
+    "button": {
+      "powerful": { "default": "mdi:fan-plus" },
+      "quiet": { "default": "mdi:volume-low" }
+    },
+    "climate": {
+      "heat_pump": {
+        "default": "mdi:air-conditioner",
+        "state_attributes": {
+          "fan_mode": {
+            "default": "mdi:fan",
+            "state": {
+              "auto": "mdi:fan-auto"
+            }
+          },
+          "swing_mode": {
+            "default": "mdi:arrow-up-down",
+            "state": {
+              "highest": "mdi:arrow-up",
+              "high": "mdi:arrow-top-right",
+              "middle": "mdi:arrow-right",
+              "low": "mdi:arrow-bottom-right",
+              "lowest": "mdi:arrow-down"
+            }
+          },
+          "swing_horizontal_mode": {
+            "default": "mdi:arrow-left-right",
+            "state": {
+              "far_left": "mdi:arrow-left",
+              "left": "mdi:arrow-bottom-left",
+              "middle": "mdi:arrow-down",
+              "right": "mdi:arrow-bottom-right",
+              "far_right": "mdi:arrow-right"
+            }
+          }
+        }
+      }
+    }
+  }
+}

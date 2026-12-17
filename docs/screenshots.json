@@ -1,0 +1,154 @@
+{
+    "resources": [],
+    "clock": "2026-11-14T18:30:00+02:00",
+    "translations": {
+        "panasonic_infrared": "custom_components/panasonic_infrared/translations"
+    },
+    "devices": {
+        "heat_pump": {
+            "name": "Guest room heat pump"
+        }
+    },
+    "entities": {
+        "climate.guest_room_heat_pump": {
+            "platform": "panasonic_infrared",
+            "device_id": "heat_pump",
+            "translation_key": "heat_pump"
+        },
+        "button.guest_room_heat_pump_powerful": {
+            "platform": "panasonic_infrared",
+            "device_id": "heat_pump",
+            "translation_key": "powerful"
+        },
+        "button.guest_room_heat_pump_quiet": {
+            "platform": "panasonic_infrared",
+            "device_id": "heat_pump",
+            "translation_key": "quiet"
+        }
+    },
+    "states": {
+        "climate.guest_room_heat_pump": {
+            "state": "heat",
+            "attributes": {
+                "hvac_modes": [
+                    "off",
+                    "heat_cool",
+                    "heat",
+                    "cool",
+                    "dry"
+                ],
+                "min_temp": 16,
+                "max_temp": 30,
+                "target_temp_step": 1,
+                "fan_modes": [
+                    "auto",
+                    "low",
+                    "medium_low",
+                    "medium",
+                    "medium_high",
+                    "high"
+                ],
+                "swing_modes": [
+                    "auto",
+                    "highest",
+                    "high",
+                    "middle",
+                    "low",
+                    "lowest"
+                ],
+                "swing_horizontal_modes": [
+                    "auto",
+                    "far_left",
+                    "left",
+                    "middle",
+                    "right",
+                    "far_right"
+                ],
+                "current_temperature": 18.6,
+                "temperature": 21,
+                "fan_mode": "medium",
+                "swing_mode": "low",
+                "swing_horizontal_mode": "far_right",
+                "assumed_state": true,
+                "friendly_name": "Guest room heat pump",
+                "supported_features": 937
+            }
+        },
+        "button.guest_room_heat_pump_powerful": {
+            "state": "2026-11-14T16:05:00+00:00",
+            "attributes": {
+                "friendly_name": "Guest room heat pump Powerful"
+            }
+        },
+        "button.guest_room_heat_pump_quiet": {
+            "state": "2026-11-13T20:30:00+00:00",
+            "attributes": {
+                "friendly_name": "Guest room heat pump Quiet"
+            }
+        }
+    },
+    "shots": [
+        {
+            "name": "heat-pump",
+            "width": 500,
+            "view": {
+                "type": "sections",
+                "max_columns": 1,
+                "sections": [
+                    {
+                        "type": "grid",
+                        "cards": [
+                            {
+                                "type": "thermostat",
+                                "entity": "climate.guest_room_heat_pump",
+                                "name": "Guest room heat pump",
+                                "features": [
+                                    {
+                                        "type": "climate-hvac-modes",
+                                        "hvac_modes": [
+                                            "off",
+                                            "heat_cool",
+                                            "heat",
+                                            "cool",
+                                            "dry"
+                                        ]
+                                    },
+                                    {
+                                        "type": "climate-fan-modes",
+                                        "style": "dropdown"
+                                    },
+                                    {
+                                        "type": "climate-swing-modes",
+                                        "style": "dropdown"
+                                    },
+                                    {
+                                        "type": "climate-swing-horizontal-modes",
+                                        "style": "dropdown"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "tile",
+                                "entity": "button.guest_room_heat_pump_powerful",
+                                "name": "Powerful",
+                                "grid_options": {
+                                    "columns": 6,
+                                    "rows": 1
+                                }
+                            },
+                            {
+                                "type": "tile",
+                                "entity": "button.guest_room_heat_pump_quiet",
+                                "name": "Quiet",
+                                "grid_options": {
+                                    "columns": 6,
+                                    "rows": 1
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,3 @@
+pytest-homeassistant
+infrared-protocols
+ruff

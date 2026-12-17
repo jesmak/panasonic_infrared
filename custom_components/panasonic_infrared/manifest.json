@@ -1,0 +1,17 @@
+{
+  "domain": "panasonic_infrared",
+  "name": "Panasonic Infrared",
+  "codeowners": [
+    "@jesmak"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "infrared"
+  ],
+  "documentation": "https://github.com/jesmak/panasonic_infrared",
+  "integration_type": "device",
+  "iot_class": "assumed_state",
+  "issue_tracker": "https://github.com/jesmak/panasonic_infrared/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

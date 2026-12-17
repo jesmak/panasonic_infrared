@@ -1,0 +1,202 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lisää Panasonicin ilmalämpöpumppu",
+        "description": "Infrapunalähettimellä pitää olla esteetön näkymä sisäyksikköön.",
+        "data": {
+          "infrared_emitter_entity_id": "Infrapunalähetin",
+          "temperature_sensor": "Lämpötila-anturi"
+        },
+        "data_description": {
+          "infrared_emitter_entity_id": "Laite, joka lähettää kaukosäätimen komennot pumpulle",
+          "temperature_sensor": "Samassa huoneessa oleva anturi. Pumppu ei itse kerro lämpötilaa."
+        }
+      },
+      "reconfigure": {
+        "title": "Pumpun asetukset",
+        "data": {
+          "infrared_emitter_entity_id": "Infrapunalähetin",
+          "temperature_sensor": "Lämpötila-anturi"
+        },
+        "data_description": {
+          "infrared_emitter_entity_id": "Laite, joka lähettää kaukosäätimen komennot pumpulle",
+          "temperature_sensor": "Samassa huoneessa oleva anturi. Pumppu ei itse kerro lämpötilaa."
+        }
+      },
+      "format": {
+        "title": "Miten viestien muoto selvitetään?",
+        "description": "Panasonicin eri mallisarjojen kaukosäätimet lähettävät hieman erilaisia viestejä. Tunnistamiseen ja opettamiseen tarvitaan pumpun kaukosäädin sekä infrapunavastaanotin tai Broadlinkin kaukosäädin Home Assistantissa.",
+        "menu_options": {
+          "keep": "Pidä nykyinen muoto",
+          "recognise": "Tunnista yhdellä painalluksella",
+          "series": "Valitse mallisarja",
+          "teach": "Opeta kaukosäätimellä",
+          "share": "Kerro, että pumppu toimii"
+        },
+        "menu_option_descriptions": {
+          "keep": "Tallentaa muut asetukset",
+          "recognise": "Helpoin tapa, kun muoto on jo tunnettu",
+          "series": "Jos mikään laite ei voi vastaanottaa kaukosäädintä",
+          "teach": "Tuntemattomalle muodolle, kuudesta yhdeksään painallusta",
+          "share": "Auttaa muita, joilla on sama malli"
+        }
+      },
+      "recognise": {
+        "title": "Tunnista yhdellä painalluksella",
+        "description": "Laita kaukosäädin päälle, pidä se lähellä vastaanotinta ja osoita sitä kohti. Kun olet jatkanut, muuta lämpötilaa kerran.",
+        "data": {
+          "source": "Vastaanotin"
+        },
+        "data_description": {
+          "source": "Infrapunavastaanotin tai Broadlinkin kaukosäädin"
+        }
+      },
+      "recognised": {
+        "title": "Muoto tunnistettiin",
+        "submit": "Tallenna",
+        "description": "Kaukosäädin käyttää muotoa {format}"
+      },
+      "series": {
+        "title": "Valitse mallisarja",
+        "description": "Mallisarja lukee sisäyksikön mallissa, kuten EKE mallissa CS-E9EKEB. Jos omaasi ei ole listalla tai se ei toimi, kokeile muita, sillä tuntemattomalla laitesarjalla voi olla jokin jo tunnetuista viestimuodoista.",
+        "data": {
+          "message_format": "Mallisarja"
+        }
+      },
+      "teach": {
+        "title": "Opeta kaukosäätimellä",
+        "description": "Sinua pyydetään painamaan kaukosäätimen painikkeita yksi kerrallaan. Pidä kaukosäädin lähellä vastaanotinta ja osoita sitä kohti.\n\nEnnen kuin jatkat, aseta kaukosäädin tilaan, jossa **pumppu on päällä, lämmittää ja lämpötila on 19 °C, ja puhallusnopeus sekä suuntaukset on asetettu automaattisiksi**.",
+        "data": {
+          "source": "Vastaanotin",
+          "sideways": "Kaukosäätimellä voi suunnata puhalluksen vasemmalle ja oikealle",
+          "powerful": "Kaukosäätimessä on Powerful-painike",
+          "quiet": "Kaukosäätimessä on Quiet-painike"
+        },
+        "data_description": {
+          "source": "Infrapunavastaanotin tai Broadlinkin kaukosäädin"
+        }
+      },
+      "problem": {
+        "title": "Ei onnistunut",
+        "data": {
+          "next": "Mitä tehdään?"
+        }
+      },
+      "wrong_start": {
+        "title": "Ei onnistunut",
+        "description": "Varmista, että **laite on kaukosäätimen näytöllä päällä, laitteen tila on lämmitys ja lämpötila 19 °C. Aseta puhallusnopeus sekä suuntaukset automaattisiksi** ja yritä uudelleen.\n\nJos kaukosäätimellä ei voi suunnata puhallusta vasemmalle ja oikealle, valitse Opeta muoto ja poista suuntauksen valinta.",
+        "data": {
+          "next": "Mitä tehdään?"
+        }
+      },
+      "taught": {
+        "title": "Muoto on opittu",
+        "submit": "Tallenna",
+        "description": "Kun tallennat muodon, pumppua voi ohjata Home Assistantin kautta.\n\nKokeile ohjausta. Mikäli se toimii, täytä [tämä lomake]({url}) ja pumpun käyttämä viestimuoto voidaan lisätä integraatioon. Kopioi lomakkeelle alla oleva teksti. Löydät tekstin myös myöhemmin valitsemalla pumpun asetusten muuttamisen. Viestin mukana ei lähetetä mitään tietoja sinusta tai kodistasi.\n\n```\n{report}\n```"
+      },
+      "share": {
+        "title": "Kerro, että pumppu toimii",
+        "description": "Täytä [tämä lomake]({url}), niin mallisi lisätään testattujen pumppujen listalle. Kopioi siihen alla oleva teksti. Viestin mukana ei lähetetä mitään tietoja sinusta tai kodistasi.\n\n```\n{report}\n```"
+      }
+    },
+    "progress": {
+      "recognise": "Muuta lämpötilaa kerran kaukosäätimellä",
+      "start": "Painallus {number}/{count}. Nosta lämpötilaa kerran, niin että kaukosäädin näyttää 20 °C.",
+      "temperature": "Painallus {number}/{count}. Nosta lämpötilaa vielä kerran.",
+      "fan": "Painallus {number}/{count}. Vaihda puhallusnopeutta kerran.",
+      "flap": "Painallus {number}/{count}. Vaihda suuntausta pystysuunnassa kerran.",
+      "sideways": "Painallus {number}/{count}. Vaihda suuntausta sivusuunnassa kerran.",
+      "powerful": "Painallus {number}/{count}. Paina Powerful-painiketta.",
+      "quiet": "Painallus {number}/{count}. Paina Quiet-painiketta.",
+      "mode": "Painallus {number}/{count}. Paina Mode-painiketta.",
+      "off": "Painallus {number}/{count}. Paina virtapainiketta."
+    },
+    "error": {
+      "already_configured": "Tämä infrapunalähetin ohjaa jo ilmalämpöpumppua",
+      "nothing_received": "Mitään ei vastaanotettu 30 sekunnissa. Tarkista, että kaukosäädin on lähellä vastaanotinta ja osoittaa sitä kohti.",
+      "not_supported": "Viesti vastaanotettiin, mutta integraatio ei tunne sen muotoa. Yritä kerran uudelleen. Jos sama toistuu, kyseessä voi olla ennalta tuntematon laitesarja ja voit auttaa lähettämällä tiedot integraation ylläpitäjälle.",
+      "wrong_start": "Viestin sisältö ei ollut odotetunlainen",
+      "wrong_press": "Viestin sisältö ei ollut odotetunlainen. Painoitko varmasti oikeaa nappia?",
+      "not_separate": "Painikkeen viesti on sellainen, jota integraatio ei ymmärrä. Ohita painike tai yritä uudelleen.",
+      "no_settings": "Painallus vastaanotettiin, mutta viesti ei sisältänyt asetuksia. Painoitko varmasti lämpötilansäätöä?",
+      "unknown_format": "Muoto ei ole mikään ennalta tunnetuista, mutta integraatio voi luultavasti opetella sen"
+    },
+    "abort": {
+      "no_emitters": "Home Assistantissa ei ole infrapunalähetintä. Lisää ensin sellainen, esimerkiksi Broadlinkin kaukosäädin tai ESPHome-laite.",
+      "reconfigure_successful": "Asetukset tallennettiin",
+      "not_found": "Muotoa ei löytynyt eikä mitään tallennettu. Jos haluat tuen tälle kaukosäätimelle, täytä [tämä lomake]({url}) ja kopioi siihen alla oleva teksti. Viestin mukana ei lähetetä mitään tietoja sinusta tai kodistasi.\n\n```\n{report}\n```"
+    },
+    "create_entry": {
+      "added": "Kokeile, totteleeko pumppu. Jos tottelee, täytä [tämä lomake]({url}), niin mallisi lisätään testattujen pumppujen listalle. Jos ei, muuta pumpun asetuksia ja kokeile toista muotoa."
+    }
+  },
+  "selector": {
+    "message_format": {
+      "options": {
+        "dke": "DKE",
+        "eke": "EKE",
+        "jke": "JKE",
+        "lke": "LKE",
+        "nke": "NKE",
+        "pke": "PKE",
+        "rkr": "RKR",
+        "taught": "Kaukosäätimellä opetettu"
+      }
+    },
+    "next": {
+      "options": {
+        "teach": "Opeta muoto",
+        "retry": "Yritä uudelleen",
+        "skip": "Ohita tämä painike",
+        "stop": "Lopeta ja näytä vastaanotetut viestit"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "powerful": {
+        "name": "Tehotila"
+      },
+      "quiet": {
+        "name": "Hiljainen tila"
+      }
+    },
+    "climate": {
+      "heat_pump": {
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "auto": "Automaattinen",
+              "low": "Hidas",
+              "medium_low": "Melko hidas",
+              "medium": "Keskinopea",
+              "medium_high": "Melko nopea",
+              "high": "Nopea"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "auto": "Automaattinen",
+              "highest": "Ylimpänä",
+              "high": "Ylhäällä",
+              "middle": "Keskellä",
+              "low": "Alhaalla",
+              "lowest": "Alimpana"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "auto": "Automaattinen",
+              "far_left": "Äärivasemmalla",
+              "left": "Vasemmalla",
+              "middle": "Keskellä",
+              "right": "Oikealla",
+              "far_right": "Äärioikealla"
+            }
+          }
+        }
+      }
+    }
+  }
+}

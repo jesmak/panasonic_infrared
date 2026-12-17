@@ -1,0 +1,53 @@
+name: Heat pump report
+description: Tell that a heat pump works, or ask for support for one
+title: "Heat pump: "
+labels: ["heat pump"]
+body:
+    - type: markdown
+      attributes:
+          value: Thank you! Working combinations are added to the README's list of tested heat pumps, and new formats to the integration.
+    - type: input
+      id: unit
+      attributes:
+          label: Indoor unit's model
+          description: On the unit's type plate
+          placeholder: CS-E9EKEB
+      validations:
+          required: true
+    - type: input
+      id: remote
+      attributes:
+          label: Remote's model
+          description: Often on the back of the remote or under the battery cover
+          placeholder: A75C2807
+      validations:
+          required: true
+    - type: textarea
+      id: report
+      attributes:
+          label: Text from Home Assistant
+          description: >-
+              It is shown after teaching. For a heat pump already added, open the integration's page, choose Reconfigure in
+              the heat pump's menu, continue to the next step and choose "Tell that the heat pump works".
+          render: text
+      validations:
+          required: true
+    - type: checkboxes
+      id: works
+      attributes:
+          label: What works?
+          description: Leave everything empty if the format wasn't found
+          options:
+              - label: Turning on and off
+              - label: Modes
+              - label: Temperature
+              - label: Fan speeds
+              - label: Air direction up and down
+              - label: Air direction left and right
+              - label: Powerful
+              - label: Quiet
+    - type: textarea
+      id: notes
+      attributes:
+          label: Anything else?
+          description: For example what the heat pump does differently from what was asked, or other formats that you tried

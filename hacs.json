@@ -1,0 +1,7 @@
+{
+  "name": "Panasonic Infrared",
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "panasonic_infrared.zip",
+  "homeassistant": "2026.11.0"
+}

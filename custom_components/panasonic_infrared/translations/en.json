@@ -1,0 +1,202 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a Panasonic heat pump",
+        "description": "The infrared emitter needs a clear view of the indoor unit.",
+        "data": {
+          "infrared_emitter_entity_id": "Infrared emitter",
+          "temperature_sensor": "Temperature sensor"
+        },
+        "data_description": {
+          "infrared_emitter_entity_id": "The device that sends the remote's messages to the heat pump",
+          "temperature_sensor": "A sensor in the same room. The heat pump itself doesn't tell the temperature."
+        }
+      },
+      "reconfigure": {
+        "title": "Heat pump's settings",
+        "data": {
+          "infrared_emitter_entity_id": "Infrared emitter",
+          "temperature_sensor": "Temperature sensor"
+        },
+        "data_description": {
+          "infrared_emitter_entity_id": "The device that sends the remote's messages to the heat pump",
+          "temperature_sensor": "A sensor in the same room. The heat pump itself doesn't tell the temperature."
+        }
+      },
+      "format": {
+        "title": "How to find the message format?",
+        "description": "The remotes of Panasonic's different series send slightly different messages. Recognising and teaching need the heat pump's remote, and an infrared receiver or a Broadlink remote in Home Assistant.",
+        "menu_options": {
+          "keep": "Keep the current format",
+          "recognise": "Recognise from one press",
+          "series": "Choose the series",
+          "teach": "Teach from the remote",
+          "share": "Tell that the heat pump works"
+        },
+        "menu_option_descriptions": {
+          "keep": "Saves the other settings",
+          "recognise": "The easiest way, when the format is already known",
+          "series": "For when nothing can receive the remote",
+          "teach": "For an unknown format, with six to nine presses",
+          "share": "Helps others with the same model"
+        }
+      },
+      "recognise": {
+        "title": "Recognise from one press",
+        "description": "Turn the remote on and keep it close to the receiver and pointed at it. After you continue, change the temperature once.",
+        "data": {
+          "source": "Receiver"
+        },
+        "data_description": {
+          "source": "An infrared receiver or a Broadlink remote"
+        }
+      },
+      "recognised": {
+        "title": "The format was recognised",
+        "submit": "Save",
+        "description": "The remote uses the {format} format"
+      },
+      "series": {
+        "title": "Choose the series",
+        "description": "The series is in the indoor unit's model, as EKE is in CS-E9EKEB. If yours isn't in the list or doesn't work, try the others, as an unknown series may use one of the known formats.",
+        "data": {
+          "message_format": "Series"
+        }
+      },
+      "teach": {
+        "title": "Teach from the remote",
+        "description": "You will be asked to press the remote's buttons one at a time. Keep the remote close to the receiver and pointed at it.\n\nBefore you continue, set the remote so that **the heat pump is on, heating and at 19 °C, and the fan speed and the air directions are on automatic**.",
+        "data": {
+          "source": "Receiver",
+          "sideways": "The remote can point the air left and right",
+          "powerful": "The remote has a Powerful button",
+          "quiet": "The remote has a Quiet button"
+        },
+        "data_description": {
+          "source": "An infrared receiver or a Broadlink remote"
+        }
+      },
+      "problem": {
+        "title": "That didn't work",
+        "data": {
+          "next": "What next?"
+        }
+      },
+      "wrong_start": {
+        "title": "That didn't work",
+        "description": "Make sure that **the remote's display shows the heat pump on, heating and at 19 °C. Set the fan speed and the air directions to automatic** and try again.\n\nIf the remote can't point the air left and right, choose Teach the format and clear that selection.",
+        "data": {
+          "next": "What next?"
+        }
+      },
+      "taught": {
+        "title": "The format is learned",
+        "submit": "Save",
+        "description": "Once you save the format, the heat pump can be controlled from Home Assistant.\n\nTry controlling it. If it works, fill in [this form]({url}), and the heat pump's message format can be added to the integration. Copy the text below into the form. You can also find the text later by choosing to reconfigure the heat pump. Nothing about you or your home is sent with the message.\n\n```\n{report}\n```"
+      },
+      "share": {
+        "title": "Tell that the heat pump works",
+        "description": "Fill in [this form]({url}) to get your model added to the list of tested heat pumps. Copy the text below into it. Nothing about you or your home is sent with the message.\n\n```\n{report}\n```"
+      }
+    },
+    "progress": {
+      "recognise": "Change the temperature once with the remote",
+      "start": "Press {number} of {count}. Raise the temperature once, so that the remote shows 20 °C.",
+      "temperature": "Press {number} of {count}. Raise the temperature once more.",
+      "fan": "Press {number} of {count}. Change the fan speed once.",
+      "flap": "Press {number} of {count}. Change the up and down air direction once.",
+      "sideways": "Press {number} of {count}. Change the left and right air direction once.",
+      "powerful": "Press {number} of {count}. Press the Powerful button.",
+      "quiet": "Press {number} of {count}. Press the Quiet button.",
+      "mode": "Press {number} of {count}. Press the Mode button.",
+      "off": "Press {number} of {count}. Press the power button."
+    },
+    "error": {
+      "already_configured": "This infrared emitter already controls a heat pump",
+      "nothing_received": "Nothing was received in 30 seconds. Check that the remote is close to the receiver and pointed at it.",
+      "not_supported": "The message was received, but the integration doesn't know its format. Try again once. If this repeats, the series may be a new one, and you can help by sending the details to the integration's maintainer.",
+      "wrong_start": "The message wasn't what was expected",
+      "wrong_press": "The message wasn't what was expected. Are you sure you pressed the right button?",
+      "not_separate": "The button's message is of a kind that the integration doesn't understand. Skip the button or try again.",
+      "no_settings": "The press was received, but the message had no settings in it. Are you sure you changed the temperature?",
+      "unknown_format": "The format isn't one of the known ones, but the integration can probably learn it"
+    },
+    "abort": {
+      "no_emitters": "Home Assistant has no infrared emitter. Add one first, such as a Broadlink remote or an ESPHome device.",
+      "reconfigure_successful": "The settings were saved",
+      "not_found": "The format wasn't found and nothing was saved. If you want support for this remote, fill in [this form]({url}) and copy the text below into it. Nothing about you or your home is sent with the message.\n\n```\n{report}\n```"
+    },
+    "create_entry": {
+      "added": "Try whether the heat pump obeys. If it does, fill in [this form]({url}) to get your model added to the list of tested heat pumps. If it doesn't, choose to reconfigure it and try another format."
+    }
+  },
+  "selector": {
+    "message_format": {
+      "options": {
+        "dke": "DKE",
+        "eke": "EKE",
+        "jke": "JKE",
+        "lke": "LKE",
+        "nke": "NKE",
+        "pke": "PKE",
+        "rkr": "RKR",
+        "taught": "Taught from the remote"
+      }
+    },
+    "next": {
+      "options": {
+        "teach": "Teach the format",
+        "retry": "Try again",
+        "skip": "Skip this button",
+        "stop": "Stop and show what was received"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "powerful": {
+        "name": "Powerful"
+      },
+      "quiet": {
+        "name": "Quiet"
+      }
+    },
+    "climate": {
+      "heat_pump": {
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "auto": "Auto",
+              "low": "Low",
+              "medium_low": "Medium low",
+              "medium": "Medium",
+              "medium_high": "Medium high",
+              "high": "High"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "auto": "Auto",
+              "highest": "Highest",
+              "high": "High",
+              "middle": "Middle",
+              "low": "Low",
+              "lowest": "Lowest"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "auto": "Auto",
+              "far_left": "Far left",
+              "left": "Left",
+              "middle": "Middle",
+              "right": "Right",
+              "far_right": "Far right"
+            }
+          }
+        }
+      }
+    }
+  }
+}
