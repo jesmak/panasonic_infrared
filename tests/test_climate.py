@@ -9,6 +9,7 @@ from homeassistant.components.climate import HVACMode
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry, async_mock_restore_state_shutdown_restart
 
 from custom_components.panasonic_infrared.protocol import FORMATS, POWERFUL, QUIET, AcState, Fan, Horizontal, Mode, Vertical
@@ -125,3 +126,19 @@ async def test_buttons(hass: HomeAssistant, emitter: Emitter) -> None:
     for button in ("button.panasonic_powerful", "button.panasonic_quiet"):
         await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
     assert emitter.sent == [POWERFUL.hex(), QUIET.hex()]
+
+
+async def test_renamed_entities_are_followed(hass: HomeAssistant, emitter: Emitter, entry: MockConfigEntry) -> None:
+    registry = er.async_get(hass)
+    # Out of the way for a moment, as an ID with a state isn't given to a new entity.
+    hass.states.async_remove(SENSOR)
+    registry.async_get_or_create("sensor", "test", "temperature", suggested_object_id="bedroom_temperature")
+    registry.async_update_entity(SENSOR, new_entity_id="sensor.renamed_temperature")
+    hass.states.async_set("sensor.renamed_temperature", "21", {"unit_of_measurement": "°C"})
+    await hass.async_block_till_done()
+    registry.async_update_entity(EMITTER, new_entity_id="infrared.renamed_emitter")
+    await hass.async_block_till_done()
+
+    assert hass.states.get(PUMP).attributes["current_temperature"] == 21
+    await call(hass, "set_temperature", temperature=20, hvac_mode=HVACMode.HEAT)
+    assert len(emitter.sent) == 1
