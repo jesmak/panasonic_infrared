@@ -30,6 +30,11 @@ PREFIX = bytes.fromhex("0220e004")
 STATE_LENGTH = 19
 TOGGLE_LENGTH = 8
 
+ON_TIMER = 0x02
+OFF_TIMER = 0x04
+# What a timer that isn't set has as its time, which otherwise is in minutes from midnight.
+NO_TIME = 0x600
+
 
 class Mode(IntEnum):
     """What the heat pump does when it is on."""
@@ -121,6 +126,13 @@ def template_of(message: bytes, sideways: bool) -> bytes:
     if sideways:
         template[9] = 0
     return bytes(template)
+
+
+def has_timer(message: bytes) -> bool:
+    """Whether a state message sets a timer. Some remotes always send the timers' bits, so a time is needed too."""
+    on = int.from_bytes(message[10:12], "little") & 0x7FF
+    off = int.from_bytes(message[11:13], "little") >> 4 & 0x7FF
+    return bool((message[5] & ON_TIMER and on != NO_TIME) or (message[5] & OFF_TIMER and off != NO_TIME))
 
 
 def _format(template: str, sideways: bool) -> Format:

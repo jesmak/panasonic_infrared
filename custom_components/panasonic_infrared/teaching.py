@@ -22,10 +22,13 @@ from .protocol import (
     Mode,
     Vertical,
     decode,
+    has_timer,
     is_message,
     recognise,
     template_of,
 )
+from .protocol import POWERFUL as POWERFUL_MESSAGE
+from .protocol import QUIET as QUIET_MESSAGE
 
 RECOGNISE = "recognise"
 START = "start"
@@ -38,6 +41,8 @@ QUIET = "quiet"
 MODE = "mode"
 OFF = "off"
 TOGGLES = (POWERFUL, QUIET)
+# The message of the other button, which is the wrong one for each.
+OTHER_TOGGLE = {POWERFUL: QUIET_MESSAGE, QUIET: POWERFUL_MESSAGE}
 
 START_STATE = AcState(power=True, mode=Mode.HEAT, temperature=20)
 
@@ -114,7 +119,13 @@ class Presses:
         if message and message == self._last:
             # The previous press again, such as a button held for long.
             return None
-        problem = self._check(message) if is_message(message) else "not_supported"
+        if not is_message(message):
+            problem = "not_supported"
+        elif len(message) == STATE_LENGTH and has_timer(message):
+            # Its time would become a part of the format and be sent with every message.
+            problem = "timer_on"
+        else:
+            problem = self._check(message)
         # After a problem the same message is looked at again, so that it is told about again.
         self._last = b"" if problem else message
         received = " ".join(frame.hex() for frame in frames) or ",".join(str(timing) for timing in timings)
@@ -162,6 +173,8 @@ class Teaching(Presses):
         if press in TOGGLES:
             if len(message) != TOGGLE_LENGTH:
                 return "not_separate"
+            if message == OTHER_TOGGLE[press]:
+                return "wrong_press"
             self._toggles[press] = message
             return None
         if len(message) != STATE_LENGTH:

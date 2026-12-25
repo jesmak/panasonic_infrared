@@ -25,8 +25,8 @@ from homeassistant.helpers.selector import (
 
 from .const import CONF_EMITTER, CONF_FORMAT, CONF_TAUGHT, CONF_TEMPERATURE_SENSOR, DOMAIN, TAUGHT
 from .protocol import FORMATS
-from .receiving import async_get_sources, async_receive
-from .teaching import POWERFUL, QUIET, SIDEWAYS, TOGGLES, Recognising, Teaching, report
+from .receiving import ReceiverUnavailable, async_get_sources, async_receive
+from .teaching import POWERFUL, QUIET, SIDEWAYS, START, TOGGLES, Recognising, Teaching, report
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -149,6 +149,8 @@ class PanasonicInfraredConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._problem = self._presses.take(receiving.result())
             except TimeoutError:
                 self._problem = "nothing_received"
+            except ReceiverUnavailable:
+                self._problem = "receiver_unavailable"
             except HomeAssistantError as err:
                 _LOGGER.warning("Receiving from %s failed: %s", self._source, err)
                 self._problem = "nothing_received"
@@ -158,7 +160,7 @@ class PanasonicInfraredConfigFlow(ConfigFlow, domain=DOMAIN):
         if press is None:
             return self.async_show_progress_done(next_step_id="recognised" if isinstance(self._presses, Recognising) else "taught")
         if self._receiving is None:
-            self._receiving = self.hass.async_create_background_task(async_receive(self.hass, self._source, press), f"{DOMAIN} receiving")
+            self._receiving = self.hass.async_create_background_task(async_receive(self.hass, self._source), f"{DOMAIN} receiving")
         return self.async_show_progress(
             step_id="press",
             progress_action=press,
@@ -177,9 +179,11 @@ class PanasonicInfraredConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._presses.skip()
             return await self.async_step_press()
         options = [RETRY, STOP]
+        # A timer is found only after the start's press has changed the temperature, so it has to be set again.
+        wrong_start = self._problem == "wrong_start" or (self._problem == "timer_on" and self._presses.press == START)
         if self._problem == "unknown_format":
             options.insert(0, TEACH)
-        elif self._problem == "wrong_start":
+        elif wrong_start:
             # Back to what the remote has, as a wrong choice there fails every start.
             options.insert(1, TEACH)
         elif self._presses.press in TOGGLES:
@@ -192,7 +196,7 @@ class PanasonicInfraredConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         # This one's instructions are in a description, as Home Assistant shows Markdown there but not in an error.
-        step_id = "wrong_start" if self._problem == "wrong_start" else "problem"
+        step_id = "wrong_start" if wrong_start else "problem"
         return self.async_show_form(step_id=step_id, data_schema=schema, errors={"base": self._problem or ""})
 
     async_step_wrong_start = async_step_problem

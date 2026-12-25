@@ -12,8 +12,9 @@ from base64 import b64decode
 from homeassistant.components.infrared import InfraredReceivedSignal, async_get_receivers, async_subscribe_receiver
 from homeassistant.components.remote import ATTR_DEVICE, SERVICE_DELETE_COMMAND, SERVICE_LEARN_COMMAND
 from homeassistant.components.remote import DOMAIN as REMOTE_DOMAIN
-from homeassistant.const import ATTR_COMMAND, ATTR_ENTITY_ID
+from homeassistant.const import ATTR_COMMAND, ATTR_ENTITY_ID, STATE_OFF, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 
@@ -28,6 +29,12 @@ BROADLINK = "broadlink"
 BROADLINK_STORAGE_VERSION = 1
 BROADLINK_INFRARED = 0x26
 BROADLINK_TICK = 32.84
+# Home Assistant shows this in a notification of its own as the button to press.
+BROADLINK_COMMAND = "Panasonic remote"
+
+
+class ReceiverUnavailable(HomeAssistantError):
+    """The receiver is turned off or unavailable, so nothing can come."""
 
 
 @callback
@@ -41,11 +48,14 @@ def _is_broadlink(entry: er.RegistryEntry) -> bool:
     return entry.platform == BROADLINK and entry.domain == REMOTE_DOMAIN
 
 
-async def async_receive(hass: HomeAssistant, source: str, press: str) -> list[int]:
+async def async_receive(hass: HomeAssistant, source: str) -> list[int]:
     """Wait for a press and return its pulses and gaps. Raises TimeoutError or HomeAssistantError when nothing comes."""
+    state = hass.states.get(source)
+    if state is None or state.state in (STATE_OFF, STATE_UNAVAILABLE):
+        raise ReceiverUnavailable(f"{source} is turned off or unavailable")
     entry = er.async_get(hass).async_get(source)
     if entry and _is_broadlink(entry):
-        return await _receive_broadlink(hass, entry, press)
+        return await _receive_broadlink(hass, entry)
     received: asyncio.Future[list[int]] = hass.loop.create_future()
 
     @callback
@@ -62,16 +72,12 @@ async def async_receive(hass: HomeAssistant, source: str, press: str) -> list[in
         unsubscribe()
 
 
-async def _receive_broadlink(hass: HomeAssistant, entry: er.RegistryEntry, press: str) -> list[int]:
-    command = {ATTR_ENTITY_ID: entry.entity_id, ATTR_DEVICE: DOMAIN, ATTR_COMMAND: [press]}
+async def _receive_broadlink(hass: HomeAssistant, entry: er.RegistryEntry) -> list[int]:
+    command = {ATTR_ENTITY_ID: entry.entity_id, ATTR_DEVICE: DOMAIN, ATTR_COMMAND: [BROADLINK_COMMAND]}
     await hass.services.async_call(REMOTE_DOMAIN, SERVICE_LEARN_COMMAND, command, blocking=True)
     stored = await Store(hass, BROADLINK_STORAGE_VERSION, f"broadlink_remote_{entry.unique_id}_codes").async_load()
-    code = (stored or {}).get(DOMAIN, {}).get(press)
-    if code is None:
-        # A remote that is turned off in Home Assistant doesn't learn, and only logs it.
-        raise TimeoutError
     await hass.services.async_call(REMOTE_DOMAIN, SERVICE_DELETE_COMMAND, command, blocking=True)
-    return broadlink_timings(b64decode(code))
+    return broadlink_timings(b64decode(stored[DOMAIN][BROADLINK_COMMAND]))
 
 
 def broadlink_timings(packet: bytes) -> list[int]:

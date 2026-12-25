@@ -115,6 +115,8 @@
     "error": {
       "already_configured": "Tämä infrapunalähetin ohjaa jo ilmalämpöpumppua",
       "nothing_received": "Mitään ei vastaanotettu 30 sekunnissa. Tarkista, että kaukosäädin on lähellä vastaanotinta ja osoittaa sitä kohti.",
+      "receiver_unavailable": "Vastaanotin on pois päältä tai ei ole käytettävissä Home Assistantissa. Laita se päälle tai tarkista sen yhteys ja yritä uudelleen.",
+      "timer_on": "Kaukosäätimessä on ajastin päällä. Ota se pois päältä ja yritä uudelleen.",
       "not_supported": "Viesti vastaanotettiin, mutta integraatio ei tunne sen muotoa. Yritä kerran uudelleen. Jos sama toistuu, kyseessä voi olla ennalta tuntematon laitesarja ja voit auttaa lähettämällä tiedot integraation ylläpitäjälle.",
       "wrong_start": "Viestin sisältö ei ollut odotetunlainen",
       "wrong_press": "Viestin sisältö ei ollut odotetunlainen. Painoitko varmasti oikeaa nappia?",

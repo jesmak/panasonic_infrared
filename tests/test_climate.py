@@ -8,7 +8,7 @@ import pytest
 from homeassistant.components.climate import HVACMode
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, State
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry, async_mock_restore_state_shutdown_restart
 
@@ -80,6 +80,12 @@ async def test_a_temperature_can_come_with_off(hass: HomeAssistant, emitter: Emi
     state = await call(hass, "set_temperature", temperature=17, hvac_mode=HVACMode.OFF)
     assert emitter.sent[1:] == [AcState(power=False, mode=Mode.HEAT, temperature=17).message(TESTED).hex()]
     assert (state.state, state.attributes["temperature"]) == (HVACMode.OFF, 17)
+
+
+async def test_a_mode_the_heat_pump_lacks_is_refused_with_a_temperature_too(hass: HomeAssistant, emitter: Emitter) -> None:
+    with pytest.raises(ServiceValidationError, match="heat_cool"):
+        await call(hass, "set_temperature", temperature=20, hvac_mode=HVACMode.AUTO)
+    assert emitter.sent == []
 
 
 async def test_a_failed_send_changes_nothing(hass: HomeAssistant, emitter: Emitter) -> None:

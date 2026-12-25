@@ -10,6 +10,7 @@ import pytest
 from homeassistant.components.infrared import DOMAIN as INFRARED_DOMAIN
 from homeassistant.components.infrared import InfraredReceivedSignal, InfraredReceiverEntity
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER, ConfigEntry
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
@@ -23,11 +24,11 @@ from custom_components.panasonic_infrared.const import (
     TAUGHT,
 )
 from custom_components.panasonic_infrared.diagnostics import async_get_config_entry_diagnostics
-from custom_components.panasonic_infrared.protocol import HEADER, PanasonicCommand
-from custom_components.panasonic_infrared.receiving import BROADLINK_TICK, async_receive
+from custom_components.panasonic_infrared.protocol import HEADER, POWERFUL, PanasonicCommand
+from custom_components.panasonic_infrared.receiving import BROADLINK_TICK, ReceiverUnavailable, async_receive
 
 from .conftest import EMITTER, SENSOR, Emitter
-from .test_teaching import PRESSES, UNKNOWN, timings
+from .test_teaching import PRESSES, UNKNOWN, timings, with_timer
 
 RECEIVER = "infrared.bedroom_receiver"
 SETTINGS = {CONF_EMITTER: EMITTER}
@@ -199,16 +200,51 @@ async def test_the_choices_can_be_changed_after_a_wrong_start(hass: HomeAssistan
     assert (result["type"], result["step_id"]) == (FlowResultType.FORM, "teach")
 
 
+async def test_a_timer_on_the_remote_is_told_about(hass: HomeAssistant, receiver: Receiver) -> None:
+    result = await start(hass, SETTINGS, "recognise", {"source": RECEIVER})
+    result = await receive(hass, receiver, result, with_timer(PRESSES[0]))
+    assert (result["step_id"], result["errors"]) == ("problem", {"base": "timer_on"})
+
+    # The first press of teaching has changed the temperature, so the start is asked for again.
+    result = await start(hass, SETTINGS, "teach", REMOTE)
+    result = await receive(hass, receiver, result, with_timer(PRESSES[0]))
+    assert (result["step_id"], result["errors"]) == ("wrong_start", {"base": "timer_on"})
+
+
+async def test_an_unavailable_receiver_is_told_about(hass: HomeAssistant, receiver: Receiver) -> None:
+    hass.states.async_set(RECEIVER, STATE_UNAVAILABLE)
+    result = await start(hass, SETTINGS, "recognise", {"source": RECEIVER})
+    result = await receive(hass, receiver, result)
+    assert result["errors"] == {"base": "receiver_unavailable"}
+
+
+async def test_a_button_the_new_format_lacks_is_removed(hass: HomeAssistant, emitter: Emitter, entry: MockConfigEntry) -> None:
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    registry = er.async_get(hass)
+    assert registry.async_get("button.panasonic_quiet")
+    taught = {
+        "template": "0220e004000800800000000ee00000810006",
+        "sideways": True,
+        "powerful": POWERFUL.hex(),
+        "quiet": None,
+        "messages": [],
+    }
+    hass.config_entries.async_update_entry(entry, data={**SETTINGS, CONF_FORMAT: TAUGHT, CONF_TAUGHT: taught})
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert registry.async_get("button.panasonic_powerful")
+    assert registry.async_get("button.panasonic_quiet") is None
+
+
 async def test_closing_the_dialog_stops_receiving_and_saves_nothing(
     hass: HomeAssistant, receiver: Receiver, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     ended: list[str] = []
 
-    async def wait(hass: HomeAssistant, source: str, press: str) -> list[int]:
+    async def wait(hass: HomeAssistant, source: str) -> list[int]:
         try:
-            return await async_receive(hass, source, press)
+            return await async_receive(hass, source)
         finally:
-            ended.append(press)
+            ended.append(source)
 
     monkeypatch.setattr("custom_components.panasonic_infrared.config_flow.async_receive", wait)
     result = await start(hass, SETTINGS, "teach", REMOTE)
@@ -216,7 +252,7 @@ async def test_closing_the_dialog_stops_receiving_and_saves_nothing(
     assert ended == []
     hass.config_entries.flow.async_abort(result["flow_id"])
     await settle(hass)
-    assert ended == ["start"]
+    assert ended == [RECEIVER]
     assert hass.config_entries.async_entries(DOMAIN) == []
 
 
@@ -228,8 +264,11 @@ async def test_receives_with_a_broadlink_remote(hass: HomeAssistant, hass_storag
         data += bytes([ticks]) if ticks < 256 else bytes([0, *ticks.to_bytes(2, "big")])
     packet = bytes([0x26, 0, *len(data).to_bytes(2, "little"), *data, 0, 0])
     er.async_get(hass).async_get_or_create("remote", "broadlink", "aabbccddeeff", suggested_object_id="living_room")
+    hass.states.async_set("remote.living_room", STATE_ON)
 
     async def learn(call: ServiceCall) -> None:
+        # Home Assistant tells to press the button by this name, so it can't be one of the integration's own.
+        assert call.data["command"] == ["Panasonic remote"]
         codes = {call.data["device"]: {call.data["command"][0]: b64encode(packet).decode()}}
         hass_storage["broadlink_remote_aabbccddeeff_codes"] = {"version": 1, "data": codes}
 
@@ -241,6 +280,11 @@ async def test_receives_with_a_broadlink_remote(hass: HomeAssistant, hass_storag
     hass.services.async_register("remote", "learn_command", learn)
     hass.services.async_register("remote", "delete_command", delete)
 
-    received = await async_receive(hass, "remote.living_room", "start")
+    received = await async_receive(hass, "remote.living_room")
     assert all(abs(a - b) <= BROADLINK_TICK for a, b in zip(received, sent, strict=True))
-    assert deleted == ["start"]
+    assert deleted == ["Panasonic remote"]
+
+    # Turned off, it would return at once without learning.
+    hass.states.async_set("remote.living_room", STATE_OFF)
+    with pytest.raises(ReceiverUnavailable):
+        await async_receive(hass, "remote.living_room")

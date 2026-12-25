@@ -40,6 +40,14 @@ def timings(message: str) -> list[int]:
     return PanasonicCommand(bytes.fromhex(message)).get_raw_timings()
 
 
+def with_timer(message: str) -> str:
+    """A state message with an on timer at 16.10."""
+    timed = bytearray.fromhex(message)[:-1]
+    timed[5] |= 0x02
+    timed[10:12] = bytes.fromhex("ca0b")
+    return (timed + bytes([sum(timed) & 0xFF])).hex()
+
+
 def teaching(**has: bool) -> Teaching:
     return Teaching(**{"sideways": True, "powerful": True, "quiet": True, **has})
 
@@ -143,6 +151,57 @@ def test_tells_when_the_message_is_not_known(received: list[int]) -> None:
     taught = teaching()
     assert taught.take(received) == "not_supported"
     assert taught.messages[0].startswith("start: ")
+
+
+def test_a_remote_with_a_timer_on_is_not_learned() -> None:
+    """Its time would otherwise be sent with every message."""
+    for presses in (Recognising(), teaching()):
+        assert presses.take(timings(with_timer(PRESSES[0]))) == "timer_on"
+        assert presses.take(timings(PRESSES[0])) is None
+
+
+def test_the_other_toggle_is_the_wrong_press() -> None:
+    taught = teaching()
+    for message in PRESSES[:5]:
+        taught.take(timings(message))
+    assert taught.take(timings(QUIET.hex())) == "wrong_press"
+    assert taught.take(timings(POWERFUL.hex())) is None
+    # Let go and pressed again, after something else came in between.
+    assert taught.take(timings(PRESSES[4])) == "not_separate"
+    assert taught.take(timings(POWERFUL.hex())) == "wrong_press"
+    assert taught.take(timings(QUIET.hex())) is None
+    learned = taught_format(taught)
+    assert (learned.powerful, learned.quiet) == (POWERFUL, QUIET)
+
+
+def test_the_mode_press_has_to_change_the_mode() -> None:
+    taught = teaching(powerful=False, quiet=False)
+    for message in PRESSES[:5]:
+        taught.take(timings(message))
+    # The temperature, which a new mode may bring along but not alone.
+    warmer = AcState(power=True, mode=Mode.HEAT, temperature=22, fan=Fan.LOW, vertical=Vertical.HIGHEST, horizontal=Horizontal.MIDDLE)
+    assert taught.take(timings(warmer.message(FORMATS["eke"]).hex())) == "wrong_press"
+    assert taught.press == "mode"
+
+
+def test_the_rest_of_the_message_stays_the_same() -> None:
+    taught = teaching()
+    taught.take(timings(PRESSES[0]))
+    # The right press, but in another format.
+    other = AcState(power=True, mode=Mode.HEAT, temperature=21).message(FORMATS["dke"])
+    assert taught.take(timings(other.hex())) == "not_supported"
+    assert taught.press == "temperature"
+
+
+@pytest.mark.parametrize(("presses", "byte", "value"), [(2, 8, 0x8F), (3, 8, 0x36), (4, 9, 0x07)])
+def test_an_unknown_speed_or_direction_is_not_learned(presses: int, byte: int, value: int) -> None:
+    taught = teaching()
+    for message in PRESSES[:presses]:
+        taught.take(timings(message))
+    unknown = bytearray.fromhex(PRESSES[presses - 1])[:-1]
+    unknown[byte] = value
+    assert taught.take(timings((unknown + bytes([sum(unknown) & 0xFF])).hex())) == "not_supported"
+    assert taught.press == ("fan", "flap", "sideways")[presses - 2]
 
 
 def test_a_toggle_that_is_not_separate_can_be_skipped() -> None:

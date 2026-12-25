@@ -163,7 +163,11 @@ class PanasonicClimate(PanasonicEntity, ClimateEntity, RestoreEntity):
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the temperature, and the mode when one is given with it."""
-        mode = self._mode_changes(kwargs[ATTR_HVAC_MODE]) if kwargs.get(ATTR_HVAC_MODE) else {}
+        mode = {}
+        if hvac_mode := kwargs.get(ATTR_HVAC_MODE):
+            # Home Assistant checks a mode that is set on its own, but not one that comes with a temperature.
+            self._valid_mode_or_raise("hvac", hvac_mode, self.hvac_modes)
+            mode = self._mode_changes(hvac_mode)
         await self._change(temperature=round(kwargs[ATTR_TEMPERATURE]), **mode)
 
     async def async_set_fan_mode(self, fan_mode: str) -> None:

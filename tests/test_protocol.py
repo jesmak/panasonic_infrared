@@ -24,6 +24,7 @@ from custom_components.panasonic_infrared.protocol import (
     PanasonicCommand,
     Vertical,
     decode,
+    has_timer,
 )
 
 HEAT = {"power": True, "mode": Mode.HEAT}
@@ -52,6 +53,24 @@ def test_state_messages_match_the_remote(state: AcState, captured: str) -> None:
 def test_toggles_match_the_remote() -> None:
     assert POWERFUL.hex() == "0220e00480863541"
     assert QUIET.hex() == "0220e0048081333a"
+
+
+@pytest.mark.parametrize(
+    ("message", "timer"),
+    [
+        # On at 16.10 and off at 6.30 from a CKP remote, and made from it, only the one and only the other.
+        ("0220e004004e2e80af00ca6b981000014804db", True),
+        ("0220e004004a2e80af00ca03601000014804", True),
+        ("0220e004004c2e80af000066981000014804", True),
+        # Remotes that send both timers' bits without a timer, from the DKE and CKP series.
+        ("0220e004004f3280af0d000660000001000630", False),
+        ("0220e004004e2e80af00000ee01100010006b7", False),
+        # The tested remote.
+        ("0220e00400492880af0d000ee0000081000628", False),
+    ],
+)
+def test_a_timer_is_told_by_its_time(message: str, timer: bool) -> None:
+    assert has_timer(bytes.fromhex(message)) is timer
 
 
 def test_timings_carry_the_header_and_the_message() -> None:

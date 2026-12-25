@@ -115,6 +115,8 @@
     "error": {
       "already_configured": "This infrared emitter already controls a heat pump",
       "nothing_received": "Nothing was received in 30 seconds. Check that the remote is close to the receiver and pointed at it.",
+      "receiver_unavailable": "The receiver is turned off or unavailable in Home Assistant. Turn it on or check its connection, and try again.",
+      "timer_on": "The remote has a timer on. Turn it off and try again.",
       "not_supported": "The message was received, but the integration doesn't know its format. Try again once. If this repeats, the series may be a new one, and you can help by sending the details to the integration's maintainer.",
       "wrong_start": "The message wasn't what was expected",
       "wrong_press": "The message wasn't what was expected. Are you sure you pressed the right button?",
