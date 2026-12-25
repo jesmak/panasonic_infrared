@@ -6,16 +6,14 @@ remote does.
 [![GitHub Release][releases-shield]][releases] [![GitHub Release Date][release-date-shield]][releases] [![Downloads][downloads-shield]][releases] [![Marketplace][marketplace-shield]][marketplace] [![License][license-shield]](LICENSE)
 
 <p>
-  <img
-    src="https://raw.githubusercontent.com/jesmak/panasonic_infrared/main/docs/images/heat-pump-light.png#gh-light-mode-only"
-    width="500"
-    alt="A heat pump heating to 21 degrees, with its modes, fan speed and air directions, and buttons for Powerful and Quiet"
-  />
-  <img
-    src="https://raw.githubusercontent.com/jesmak/panasonic_infrared/main/docs/images/heat-pump-dark.png#gh-dark-mode-only"
-    width="500"
-    alt="A heat pump heating to 21 degrees, with its modes, fan speed and air directions, and buttons for Powerful and Quiet"
-  />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jesmak/panasonic_infrared/main/docs/images/heat-pump-dark.png">
+    <img
+      src="https://raw.githubusercontent.com/jesmak/panasonic_infrared/main/docs/images/heat-pump-light.png"
+      width="500"
+      alt="A heat pump heating to 21 degrees, with its modes, fan speed and air directions, and buttons for Powerful and Quiet"
+    />
+  </picture>
 </p>
 
 ## What is it?
