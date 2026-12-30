@@ -26,7 +26,7 @@
       },
       "format": {
         "title": "How to find the message format?",
-        "description": "The remotes of Panasonic's different series send slightly different messages. Recognising and teaching need the heat pump's remote, and an infrared receiver or a Broadlink remote in Home Assistant.",
+        "description": "The remotes of Panasonic's different series send slightly different messages. Recognising and teaching need the heat pump's remote and an infrared receiver in Home Assistant.",
         "menu_options": {
           "keep": "Keep the current format",
           "recognise": "Recognise from one press",
@@ -49,7 +49,7 @@
           "source": "Receiver"
         },
         "data_description": {
-          "source": "An infrared receiver or a Broadlink remote"
+          "source": "Such as an ESPHome device with an infrared receiver"
         }
       },
       "recognised": {
@@ -74,7 +74,7 @@
           "quiet": "The remote has a Quiet button"
         },
         "data_description": {
-          "source": "An infrared receiver or a Broadlink remote"
+          "source": "Such as an ESPHome device with an infrared receiver"
         }
       },
       "problem": {
@@ -115,7 +115,7 @@
     "error": {
       "already_configured": "This infrared emitter already controls a heat pump",
       "nothing_received": "Nothing was received in 30 seconds. Check that the remote is close to the receiver and pointed at it.",
-      "receiver_unavailable": "The receiver is turned off or unavailable in Home Assistant. Turn it on or check its connection, and try again.",
+      "receiver_unavailable": "The receiver is unavailable in Home Assistant. Check its power and connection, and try again.",
       "timer_on": "The remote has a timer on. Turn it off and try again.",
       "not_supported": "The message was received, but the integration doesn't know its format. Try again once. If this repeats, the series may be a new one, and you can help by sending the details to the integration's maintainer.",
       "wrong_start": "The message wasn't what was expected",

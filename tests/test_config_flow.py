@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import asyncio
-from base64 import b64encode
 from typing import Any
 
 import pytest
 from homeassistant.components.infrared import DOMAIN as INFRARED_DOMAIN
 from homeassistant.components.infrared import InfraredReceivedSignal, InfraredReceiverEntity
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER, ConfigEntry
-from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
@@ -25,7 +24,7 @@ from custom_components.panasonic_infrared.const import (
 )
 from custom_components.panasonic_infrared.diagnostics import async_get_config_entry_diagnostics
 from custom_components.panasonic_infrared.protocol import HEADER, POWERFUL, PanasonicCommand
-from custom_components.panasonic_infrared.receiving import BROADLINK_TICK, ReceiverUnavailable, async_receive
+from custom_components.panasonic_infrared.receiving import async_receive
 
 from .conftest import EMITTER, SENSOR, Emitter
 from .test_teaching import PRESSES, UNKNOWN, timings, with_timer
@@ -254,37 +253,3 @@ async def test_closing_the_dialog_stops_receiving_and_saves_nothing(
     await settle(hass)
     assert ended == [RECEIVER]
     assert hass.config_entries.async_entries(DOMAIN) == []
-
-
-async def test_receives_with_a_broadlink_remote(hass: HomeAssistant, hass_storage: dict[str, Any]) -> None:
-    sent = timings(PRESSES[0])
-    data = bytearray()
-    for timing in sent:
-        ticks = round(abs(timing) / BROADLINK_TICK)
-        data += bytes([ticks]) if ticks < 256 else bytes([0, *ticks.to_bytes(2, "big")])
-    packet = bytes([0x26, 0, *len(data).to_bytes(2, "little"), *data, 0, 0])
-    er.async_get(hass).async_get_or_create("remote", "broadlink", "aabbccddeeff", suggested_object_id="living_room")
-    hass.states.async_set("remote.living_room", STATE_ON)
-
-    async def learn(call: ServiceCall) -> None:
-        # Home Assistant tells to press the button by this name, so it can't be one of the integration's own.
-        assert call.data["command"] == ["Panasonic remote"]
-        codes = {call.data["device"]: {call.data["command"][0]: b64encode(packet).decode()}}
-        hass_storage["broadlink_remote_aabbccddeeff_codes"] = {"version": 1, "data": codes}
-
-    deleted: list[str] = []
-
-    async def delete(call: ServiceCall) -> None:
-        deleted.extend(call.data["command"])
-
-    hass.services.async_register("remote", "learn_command", learn)
-    hass.services.async_register("remote", "delete_command", delete)
-
-    received = await async_receive(hass, "remote.living_room")
-    assert all(abs(a - b) <= BROADLINK_TICK for a, b in zip(received, sent, strict=True))
-    assert deleted == ["Panasonic remote"]
-
-    # Turned off, it would return at once without learning.
-    hass.states.async_set("remote.living_room", STATE_OFF)
-    with pytest.raises(ReceiverUnavailable):
-        await async_receive(hass, "remote.living_room")

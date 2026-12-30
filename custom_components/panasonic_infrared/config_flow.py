@@ -3,17 +3,15 @@
 from __future__ import annotations
 
 import asyncio
-import logging
 from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
 from homeassistant.components.infrared import DOMAIN as INFRARED_DOMAIN
-from homeassistant.components.infrared import async_get_emitters
+from homeassistant.components.infrared import async_get_emitters, async_get_receivers
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.config_entries import SOURCE_RECONFIGURE, ConfigFlow, ConfigFlowResult
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.selector import (
     BooleanSelector,
     EntitySelector,
@@ -25,10 +23,8 @@ from homeassistant.helpers.selector import (
 
 from .const import CONF_EMITTER, CONF_FORMAT, CONF_TAUGHT, CONF_TEMPERATURE_SENSOR, DOMAIN, TAUGHT
 from .protocol import FORMATS
-from .receiving import ReceiverUnavailable, async_get_sources, async_receive
+from .receiving import ReceiverUnavailable, async_receive
 from .teaching import POWERFUL, QUIET, SIDEWAYS, START, TOGGLES, Recognising, Teaching, report
-
-_LOGGER = logging.getLogger(__name__)
 
 CONF_SOURCE = "source"
 CONF_NEXT = "next"
@@ -89,7 +85,7 @@ class PanasonicInfraredConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_format(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask how to find the message format."""
         chosen = CONF_FORMAT in self._settings
-        receives = bool(async_get_sources(self.hass))
+        receives = bool(async_get_receivers(self.hass))
         options = {"keep": chosen, "recognise": receives, "series": True, "teach": receives, "share": chosen}
         return self.async_show_menu(step_id="format", menu_options=[option for option, shown in options.items() if shown])
 
@@ -137,9 +133,9 @@ class PanasonicInfraredConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id="teach", data_schema=vol.Schema(self._source_field() | has))
 
     def _source_field(self) -> dict[vol.Marker, Any]:
-        sources = async_get_sources(self.hass)
-        selector = EntitySelector(EntitySelectorConfig(include_entities=sources))
-        return {vol.Required(CONF_SOURCE, default=self._source or sources[0]): selector}
+        receivers = async_get_receivers(self.hass)
+        selector = EntitySelector(EntitySelectorConfig(domain=INFRARED_DOMAIN, include_entities=receivers))
+        return {vol.Required(CONF_SOURCE, default=self._source or receivers[0]): selector}
 
     async def async_step_press(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Wait for the presses one after another."""
@@ -151,9 +147,6 @@ class PanasonicInfraredConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._problem = "nothing_received"
             except ReceiverUnavailable:
                 self._problem = "receiver_unavailable"
-            except HomeAssistantError as err:
-                _LOGGER.warning("Receiving from %s failed: %s", self._source, err)
-                self._problem = "nothing_received"
             if self._problem:
                 return self.async_show_progress_done(next_step_id="problem")
         press = self._presses.press

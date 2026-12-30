@@ -23,9 +23,10 @@ as the remote through any infrared emitter Home Assistant knows, such as a Broad
 heat pump becomes a climate entity with its modes, temperature, fan speeds and both air directions, and the remote's
 Powerful and Quiet buttons become buttons in Home Assistant.
 
-The messages differ a little between Panasonic's series. The integration knows seven [message formats](#message-formats),
-recognises the right one from a press of the remote, and can learn a new one. Some Panasonic remotes use altogether
-different messages, and they don't work with this integration.
+The messages differ a little between Panasonic's series. The integration knows seven [message formats](#message-formats).
+With an infrared receiver in Home Assistant, it recognises the right one from a press of the remote and can learn a new
+one. Without a receiver, you choose the format by the heat pump's series. Some Panasonic remotes use altogether different
+messages, and they don't work with this integration.
 
 The integration is unofficial and not affiliated with or endorsed by Panasonic.
 
@@ -67,9 +68,9 @@ The next step finds the message format, in one of three ways.
 - **Teach from the remote.** For an unknown format. The integration asks for six to nine presses, one at a time, and
   checks after each that only the right setting changed.
 
-Recognising and teaching need the heat pump's remote and something that receives infrared, either an infrared receiver in
-Home Assistant, such as an ESPHome device with one, or a Broadlink remote. The heat pump obeys the remote as usual if it
-is in sight.
+Recognising and teaching need the heat pump's remote and an infrared receiver in Home Assistant, such as an ESPHome device
+with one. The heat pump obeys those presses as usual if it sees the remote. A Broadlink remote can only send, as Home
+Assistant has no receiver for it.
 
 ## Tested heat pumps
 
@@ -151,6 +152,11 @@ actions:
           hvac_mode: heat
           temperature: 19
 ```
+
+## Upgrading from 1.0
+
+A format can no longer be recognised or taught with a Broadlink remote, only with an infrared receiver. A heat pump that is
+already added works as before, a taught format included, and a Broadlink remote still sends its messages.
 
 ## Translating
 
