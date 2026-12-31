@@ -36,8 +36,8 @@ You need Home Assistant 2026.11 or newer, and an infrared emitter in it with a c
 
 ### With the Marketplace
 
-1. Open Settings › Marketplace, choose Add from link and paste `https://github.com/jesmak/panasonic_infrared`
-2. Open Panasonic Infrared in the Marketplace and choose Install
+1. Open Settings › Marketplace and search for Panasonic Infrared
+2. Open it and choose Install
 3. Restart Home Assistant
 4. Add the integration in Settings › Devices & services
 
@@ -220,6 +220,6 @@ MIT, see [LICENSE](LICENSE).
 [release-date-shield]: https://img.shields.io/github/release-date/jesmak/panasonic_infrared?style=for-the-badge
 [releases]: https://github.com/jesmak/panasonic_infrared/releases
 [downloads-shield]: https://img.shields.io/github/downloads/jesmak/panasonic_infrared/total.svg?style=for-the-badge
-[marketplace-shield]: https://img.shields.io/badge/Marketplace-Custom-orange.svg?style=for-the-badge
+[marketplace-shield]: https://img.shields.io/badge/Marketplace-Default-green.svg?style=for-the-badge
 [marketplace]: https://my.home-assistant.io/redirect/marketplace_repository/?owner=jesmak&repository=panasonic_infrared&category=integration
 [license-shield]: https://img.shields.io/github/license/jesmak/panasonic_infrared.svg?style=for-the-badge
